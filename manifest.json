@@ -1,0 +1,22 @@
+{
+  "name": "Temple Admin",
+  "short_name": "Temple Admin",
+  "description": "Marepalli Temple Admin Dashboard",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#fdfff5",
+  "theme_color": "#8B0000",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "assets/app-icon.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "assets/app-icon.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

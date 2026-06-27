@@ -1,0 +1,1313 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Temple CRM Dashboard</title>
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#8B0000">
+    <link rel="apple-touch-icon" href="assets/app-icon.png">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-red: #d32f2f;
+            --primary-saffron: #ff9933;
+            --dark-bg: #0d0d0d;
+            --sidebar-bg: #151515;
+            --card-bg: rgba(30, 30, 30, 0.7);
+            --text-main: #ffffff;
+            --text-muted: #a0a0a0;
+            --border-color: #2a2a2a;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--dark-bg);
+            color: var(--text-main);
+            display: flex;
+            height: 100dvh;
+            overflow: hidden;
+        }
+
+        /* SIDEBAR (LEFT PANEL) */
+        .sidebar {
+            width: 280px;
+            background-color: var(--sidebar-bg);
+            border-right: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+            padding: 20px 0;
+            z-index: 10;
+        }
+
+        .sidebar-header {
+            padding: 0 20px 20px 20px;
+            border-bottom: 1px solid var(--border-color);
+            margin-bottom: 20px;
+        }
+
+        .sidebar-header h1 {
+            color: var(--primary-saffron);
+            font-size: 1.5rem;
+            font-weight: 800;
+            letter-spacing: 1px;
+        }
+
+        .sidebar-header p {
+            color: var(--text-muted);
+            font-size: 0.8rem;
+            margin-top: 5px;
+        }
+
+        .nav-menu {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+            padding: 0 10px;
+        }
+
+        .nav-link {
+            display: flex;
+            align-items: center;
+            padding: 12px 20px;
+            color: var(--text-muted);
+            text-decoration: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-weight: 600;
+        }
+
+        .nav-link:hover {
+            background-color: rgba(255, 153, 51, 0.1);
+            color: var(--text-main);
+        }
+
+        .nav-link.active {
+            background: linear-gradient(90deg, rgba(255,153,51,0.2) 0%, rgba(211,47,47,0.1) 100%);
+            color: var(--primary-saffron);
+            border-left: 4px solid var(--primary-saffron);
+        }
+
+        .nav-link span {
+            margin-right: 15px;
+            font-size: 1.2rem;
+        }
+
+        /* MAIN CONTENT AREA */
+        .main-content {
+            flex: 1;
+            padding: 30px 40px;
+            overflow-y: auto;
+            position: relative;
+            background: radial-gradient(circle at top right, #1a1a1a 0%, var(--dark-bg) 100%);
+        }
+
+        /* Scrollbar styling */
+        .main-content::-webkit-scrollbar { width: 8px; }
+        .main-content::-webkit-scrollbar-track { background: var(--dark-bg); }
+        .main-content::-webkit-scrollbar-thumb { background: #333; border-radius: 4px; }
+        .main-content::-webkit-scrollbar-thumb:hover { background: var(--primary-saffron); }
+
+        .tab-section {
+            display: none;
+            animation: fadeIn 0.4s ease forwards;
+        }
+
+        .tab-section.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .section-header {
+            margin-bottom: 30px;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 15px;
+        }
+
+        .section-header h2 {
+            font-size: 1.8rem;
+            color: white;
+            font-weight: 800;
+        }
+
+        /* CARD STYLES */
+        .card {
+            background: var(--card-bg);
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 25px;
+            margin-bottom: 25px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        }
+
+        .card h3 {
+            font-size: 1.2rem;
+            margin-bottom: 20px;
+            color: var(--primary-red);
+            display: flex;
+            align-items: center;
+        }
+
+        .card h3 span {
+            margin-right: 10px;
+        }
+
+        /* FORM STYLES */
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            font-weight: 600;
+        }
+
+        input, textarea, select {
+            width: 100%;
+            padding: 14px;
+            margin-bottom: 20px;
+            border-radius: 8px;
+            border: 1px solid #333;
+            background: rgba(0,0,0,0.5);
+            color: white;
+            font-family: 'Inter', sans-serif;
+            transition: border-color 0.2s;
+        }
+
+        input:focus, textarea:focus, select:focus {
+            outline: none;
+            border-color: var(--primary-saffron);
+        }
+
+        button {
+            width: 100%;
+            padding: 15px;
+            border: none;
+            border-radius: 8px;
+            background: linear-gradient(135deg, var(--primary-saffron), var(--primary-red));
+            color: white;
+            font-weight: bold;
+            font-size: 1rem;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(211, 47, 47, 0.3);
+            transition: all 0.2s;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        button:hover {
+            box-shadow: 0 6px 20px rgba(255, 153, 51, 0.4);
+            transform: translateY(-2px);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        .status {
+            font-size: 0.9rem;
+            margin-top: 15px;
+            text-align: center;
+            height: 20px;
+            font-weight: 600;
+        }
+        .success { color: #4caf50; }
+        .error { color: #f44336; }
+
+        /* MANAGE PHOTOS GRID */
+        .photo-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+        .photo-item {
+            background: rgba(0,0,0,0.5);
+            border-radius: 8px;
+            overflow: hidden;
+            border: 1px solid #333;
+            transition: transform 0.2s;
+        }
+        .photo-item:hover {
+            transform: scale(1.02);
+            border-color: var(--primary-red);
+        }
+        .photo-item img {
+            width: 100%;
+            height: 120px;
+            object-fit: cover;
+            display: block;
+        }
+        .delete-btn {
+            background: var(--primary-red);
+            border-radius: 0;
+            padding: 10px;
+            font-size: 0.8rem;
+            box-shadow: none;
+        }
+        .delete-btn:hover {
+            background: #b71c1c;
+        }
+
+        .sub-panel {
+            margin: 15px 0;
+            padding: 20px;
+            background: rgba(0,0,0,0.3);
+            border: 1px solid #333;
+            border-radius: 8px;
+        }
+
+        /* TOGGLE SWITCH */
+        .switch {
+            position: relative;
+            display: inline-block;
+            width: 50px;
+            height: 28px;
+        }
+        .switch input { 
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background-color: #333;
+            transition: .4s;
+            border-radius: 34px;
+        }
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 20px;
+            width: 20px;
+            left: 4px;
+            bottom: 4px;
+            background-color: white;
+            transition: .4s;
+            border-radius: 50%;
+        }
+        input:checked + .slider {
+            background-color: var(--primary-saffron);
+        }
+        input:checked + .slider:before {
+            transform: translateX(22px);
+        }
+
+        /* ANALYTICS DASHBOARD */
+        .analytics-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+        .analytics-card {
+            background: linear-gradient(135deg, #1a1a1a, rgba(255, 153, 51, 0.1));
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 20px;
+            text-align: center;
+        }
+        .analytics-card h4 {
+            color: var(--text-muted);
+            font-size: 0.85rem;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        .analytics-card .value {
+            font-size: 1.8rem;
+            font-weight: 800;
+            color: var(--primary-saffron);
+        }
+        .chart-container {
+            width: 100%;
+            max-width: 250px;
+            margin: 0 auto;
+        }
+
+        /* MOBILE RESPONSIVE */
+        .mobile-header { display: none; }
+        
+        @media (max-width: 768px) {
+            body {
+                flex-direction: column;
+            }
+            .mobile-header {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                height: 60px;
+                background-color: var(--sidebar-bg);
+                border-bottom: 1px solid var(--border-color);
+                width: 100%;
+                padding: 0 20px;
+                z-index: 100;
+            }
+            .mobile-header h1 {
+                color: var(--primary-saffron);
+                font-size: 1.2rem;
+                font-weight: 800;
+                margin: 0;
+            }
+            .hamburger {
+                font-size: 1.5rem;
+                color: var(--text-main);
+                cursor: pointer;
+            }
+            .sidebar {
+                position: fixed;
+                top: 60px;
+                left: -280px;
+                height: calc(100dvh - 60px);
+                transition: left 0.3s ease;
+                box-shadow: 2px 0 10px rgba(0,0,0,0.5);
+                z-index: 99;
+            }
+            .sidebar.open {
+                left: 0;
+            }
+            .main-content {
+                padding: 20px 20px 120px 20px;
+                height: calc(100dvh - 60px);
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- MOBILE HEADER -->
+    <div class="mobile-header">
+        <h1>Temple CRM</h1>
+        <div class="hamburger" onclick="toggleSidebar()">☰</div>
+    </div>
+
+    <!-- LEFT SIDEBAR -->
+    <div class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <h1>Temple CRM</h1>
+            <p>Admin Dashboard v2.0</p>
+        </div>
+        <ul class="nav-menu">
+            <li class="nav-link active" onclick="switchTab('tab-dashboard', this); if(window.innerWidth <= 768) toggleSidebar();">
+                <span>📊</span> Overview
+            </li>
+            <li class="nav-link" onclick="switchTab('tab-announcements', this); if(window.innerWidth <= 768) toggleSidebar();">
+                <span>📢</span> Announcements
+            </li>
+            <li class="nav-link" onclick="switchTab('tab-donations', this); if(window.innerWidth <= 768) toggleSidebar();">
+                <span>💰</span> Donations
+            </li>
+            <li class="nav-link" onclick="switchTab('tab-gallery-add', this); if(window.innerWidth <= 768) toggleSidebar();">
+                <span>📸</span> Upload Photos
+            </li>
+            <li class="nav-link" onclick="switchTab('tab-gallery-manage', this); if(window.innerWidth <= 768) toggleSidebar();">
+                <span>🗑️</span> Manage Gallery
+            </li>
+        </ul>
+    </div>
+
+    <!-- MAIN CONTENT -->
+    <div class="main-content">
+        
+        <!-- OVERVIEW TAB -->
+        <div id="tab-dashboard" class="tab-section active">
+            <div class="section-header">
+                <h2>Welcome to Temple CRM</h2>
+            </div>
+            <div class="card">
+                <h3><span>🕉️</span> System Status</h3>
+                <p style="color: var(--text-muted); line-height: 1.6;">
+                    Welcome to the advanced Content Management System. Select a tool from the left panel to begin managing the website. All changes made here will instantly reflect on the live website without requiring a page refresh.
+                </p>
+            </div>
+        </div>
+
+        <!-- ANNOUNCEMENTS TAB -->
+        <div id="tab-announcements" class="tab-section">
+            <div class="section-header">
+                <h2>Manage Announcements</h2>
+            </div>
+            
+            <div style="display:flex; gap:25px; flex-wrap:wrap;">
+                
+                <div class="card" style="flex:1; min-width:300px;">
+                    <h3><span>📢</span> Scrolling Notice bar</h3>
+                    <label>Update the marquee text across the website:</label>
+                    <textarea id="noticeText" rows="4" placeholder="Enter important announcement here..."></textarea>
+                    
+                    <div style="display:flex; gap:15px;">
+                        <button onclick="updateNotice()" style="flex:2;">Broadcast Notice</button>
+                        <button onclick="clearNotice()" style="flex:1; background: var(--primary-red);">Clear Notice</button>
+                    </div>
+                    <div id="noticeStatus" class="status"></div>
+                </div>
+
+                <div class="card" style="flex:1; min-width:300px;">
+                    <h3><span>📜</span> Main Notice Board</h3>
+                    
+                    <div style="display:flex; align-items:center; gap:15px; margin-bottom:15px; padding: 15px; background:rgba(0,0,0,0.3); border-radius:8px; border: 1px solid var(--border-color);">
+                        <label style="margin:0; font-size:1rem; flex:1;">Visibility on Website:</label>
+                        <label class="switch">
+                            <input type="checkbox" id="noticeBoardVisibility">
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                    
+                    <label>Notice Content (English):</label>
+                    <textarea id="boardTextEn" rows="3" placeholder="Draft your detailed notice here. Emojis work perfectly!"></textarea>
+
+                    <label>Notice Content (Telugu):</label>
+                    <textarea id="boardTextTe" rows="3" placeholder="తెలుగు..."></textarea>
+                    
+                    <button onclick="updateNoticeBoard()">Save Notice Board</button>
+                    <div id="noticeBoardStatus" class="status"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- DONATIONS TAB -->
+        <div id="tab-donations" class="tab-section">
+            <div class="section-header">
+                <h2>Donations Registry & Analytics</h2>
+            </div>
+
+            <!-- ANALYTICS DASHBOARD -->
+            <div class="analytics-grid">
+                <div class="analytics-card">
+                    <h4>Daily Revenue</h4>
+                    <div class="value" id="metric-daily">₹0</div>
+                </div>
+                <div class="analytics-card">
+                    <h4>Weekly Revenue</h4>
+                    <div class="value" id="metric-weekly">₹0</div>
+                </div>
+                <div class="analytics-card">
+                    <h4>Monthly Revenue</h4>
+                    <div class="value" id="metric-monthly">₹0</div>
+                </div>
+                <div class="analytics-card">
+                    <h4>Total Revenue</h4>
+                    <div class="value" id="metric-total">₹0</div>
+                </div>
+            </div>
+
+            <div style="display:flex; gap:25px; flex-wrap:wrap;">
+                
+                <div class="card" style="flex:1; min-width:300px;">
+                    <h3><span>💰</span> Record New Donation</h3>
+                    <label>Donor Name:</label>
+                    <input type="text" id="donorName" placeholder="e.g. Ramesh Kumar">
+                    
+                    <label>Purpose:</label>
+                    <select id="donorPurpose">
+                        <option value="Annadanam">Annadanam (Food Donation)</option>
+                        <option value="Nitya Kalyanotsavam">Nitya Kalyanotsavam</option>
+                        <option value="Temple Development">Temple Development</option>
+                        <option value="E-Hundi">General E-Hundi</option>
+                    </select>
+
+                    <label>Payment Mode:</label>
+                    <select id="donorPaymentMode">
+                        <option value="Online">Online (UPI/Bank)</option>
+                        <option value="Offline">Offline (Cash/In-Person)</option>
+                    </select>
+                    
+                    <label>Amount (₹):</label>
+                    <input type="number" id="donorAmount" placeholder="e.g. 5001">
+                    
+                    <button onclick="addDonation()">Save Record</button>
+                    <div id="donationStatus" class="status"></div>
+                </div>
+
+                <div class="card" style="flex:1; min-width:300px; display:flex; flex-direction:column; align-items:center;">
+                    <h3><span>📊</span> Payment Modes</h3>
+                    <div class="chart-container">
+                        <canvas id="paymentChart"></canvas>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- GALLERY ADD TAB -->
+        <div id="tab-gallery-add" class="tab-section">
+            <div class="section-header">
+                <h2>Gallery Uploader</h2>
+            </div>
+
+            <div class="card">
+                <h3><span>📁</span> Create New Album Folder</h3>
+                <label>Folder ID (e.g. jathara_2026 - strictly no spaces):</label>
+                <input type="text" id="newFolderId" placeholder="jathara_2026">
+                
+                <div style="display:flex; gap:15px;">
+                    <div style="flex:1;">
+                        <label>Title (English):</label>
+                        <input type="text" id="newFolderTitleEn" placeholder="Temple Jathara">
+                    </div>
+                    <div style="flex:1;">
+                        <label>Title (Telugu):</label>
+                        <input type="text" id="newFolderTitleTe" placeholder="ఆలయ జాతర">
+                    </div>
+                </div>
+                
+                <label>Year:</label>
+                <input type="number" id="newFolderYear" placeholder="2026">
+                
+                <label>Cover Photo URL (Optional if using Drive Folder):</label>
+                <input type="text" id="newFolderCover" placeholder="https://...">
+                
+                <div style="margin-top: 15px; padding: 15px; background: rgba(46, 125, 50, 0.1); border: 1px solid #2e7d32; border-radius: 8px; margin-bottom: 15px;">
+                    <label style="color: #2e7d32;">Bulk Upload: Google Drive Folder URL (Optional):</label>
+                    <input type="text" id="newFolderDriveLink" placeholder="https://drive.google.com/drive/folders/1abc123...">
+                    <p style="font-size: 0.85rem; color: #666; margin-top: -10px; margin-bottom: 0;">Paste a public Google Drive folder link to instantly import all photos into this album!</p>
+                </div>
+                
+                <button onclick="createFolder()">Create Folder</button>
+                <div id="folderStatus" class="status"></div>
+            </div>
+
+            <div class="card">
+                <h3><span>📸</span> Add Photo to Album</h3>
+                <label>Select Target Album:</label>
+                <select id="albumSelect" class="dynamic-dropdown">
+                    <option value="">Loading albums...</option>
+                </select>
+                
+                <div class="sub-panel">
+                    <label style="color: var(--primary-saffron);">Option A: Paste Web Link (Free & Fast)</label>
+                    <input type="text" id="photoUrl" placeholder="Paste Imgur or Google Drive image link...">
+                    <button onclick="savePhotoLink()" style="background: #2e7d32;">Save Web Link</button>
+                </div>
+
+                <div class="sub-panel">
+                    <label style="color: var(--primary-red);">Option B: Upload File</label>
+                    <input type="file" id="photoFile" accept="image/png, image/jpeg">
+                    <button onclick="uploadPhoto()">Upload File</button>
+                </div>
+                
+                <div id="photoStatus" class="status"></div>
+            </div>
+        </div>
+
+        <!-- GALLERY MANAGE TAB -->
+        <div id="tab-gallery-manage" class="tab-section">
+            <div class="section-header">
+                <h2>Manage Gallery & Folders</h2>
+            </div>
+            
+            <div class="card">
+                <h3><span>⚙️</span> Folder Settings</h3>
+                <label>Select Folder to Modify:</label>
+                <select id="manageAlbumSelect" class="dynamic-dropdown" onchange="loadPhotosForManagement()">
+                    <option value="">Loading albums...</option>
+                </select>
+
+                <div id="folderEditPanel" style="display:none; margin-top:20px; padding: 20px; background: rgba(0,0,0,0.3); border: 1px solid var(--border-color); border-radius: 8px;">
+                    <div style="display:flex; gap:15px;">
+                        <div style="flex:1;">
+                            <label>Title (English):</label>
+                            <input type="text" id="editFolderTitleEn">
+                        </div>
+                        <div style="flex:1;">
+                            <label>Title (Telugu):</label>
+                            <input type="text" id="editFolderTitleTe">
+                        </div>
+                    </div>
+                    
+                    <label>Year:</label>
+                    <input type="number" id="editFolderYear">
+                    
+                    <label>Cover Photo URL:</label>
+                    <input type="text" id="editFolderCover">
+                    
+                    <div style="display:flex; gap:15px; margin-top:15px;">
+                        <button onclick="updateFolder()" style="flex:2;">Save Changes</button>
+                        <button onclick="deleteFolder()" style="flex:1; background: var(--primary-red);">Delete Entire Folder</button>
+                    </div>
+                    <div id="folderEditStatus" class="status"></div>
+                </div>
+            </div>
+
+            <div class="card" id="photoCleanupCard" style="display:none;">
+                <h3><span>🗑️</span> Manage Individual Photos</h3>
+                
+                <div id="bulkDeleteControls" style="display:none; margin: 15px 0; padding: 15px; background: rgba(211, 47, 47, 0.1); border: 1px solid var(--primary-red); border-radius: 8px; justify-content:space-between; align-items:center;">
+                    <span id="bulkDeleteCount" style="color:var(--primary-red); font-weight:bold;">0 photos selected</span>
+                    <button id="bulkDeleteBtn" onclick="deleteSelectedPhotos()" style="width:auto; padding: 10px 20px; background: var(--primary-red);" disabled>Delete Selected</button>
+                </div>
+
+                <div id="managePhotoGrid" class="photo-grid"></div>
+                <div id="manageStatus" class="status"></div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Chart JS -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <!-- Firebase SDKs -->
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-storage-compat.js"></script>
+
+    <script>
+        // Register Service Worker for PWA
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('./sw.js').then(reg => {
+                    console.log('PWA Service Worker registered!', reg);
+                }).catch(err => {
+                    console.log('PWA Service Worker registration failed: ', err);
+                });
+            });
+        }
+
+        // Tab Switching Logic
+        // Sidebar Toggle
+        window.toggleSidebar = () => {
+            document.getElementById('sidebar').classList.toggle('open');
+        };
+
+        window.switchTab = (tabId, element) => {
+            // Hide all tabs
+            document.querySelectorAll('.tab-section').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            // Show target tab
+            document.getElementById(tabId).classList.add('active');
+            
+            // Update active state on sidebar
+            document.querySelectorAll('.nav-link').forEach(link => {
+                link.classList.remove('active');
+            });
+            element.classList.add('active');
+        }
+
+        // Firebase Configuration
+        const firebaseConfig = {
+            apiKey: "AIzaSyBfuabbmPgSFHFcGWFmSnGie2OoWI9GDFQ",
+            authDomain: "marepalli-temple0.firebaseapp.com",
+            projectId: "marepalli-temple0",
+            storageBucket: "marepalli-temple0.firebasestorage.app",
+            messagingSenderId: "789929008512",
+            appId: "1:789929008512:web:0bc99ee02f5bfba4b4f565"
+        };
+
+        firebase.initializeApp(firebaseConfig);
+        const db = firebase.firestore();
+        const storage = firebase.storage();
+
+        // Load dynamic folders on startup
+        window.loadFolders = () => {
+            db.collection("folders").orderBy("timestamp", "desc").onSnapshot(snapshot => {
+                let options = '<option value="">Select an album...</option>';
+                snapshot.forEach(doc => {
+                    const data = doc.data();
+                    options += `<option value="${data.id}">${data.titleEn} (${data.year})</option>`;
+                });
+                document.querySelectorAll('.dynamic-dropdown').forEach(dropdown => {
+                    dropdown.innerHTML = options;
+                });
+            });
+        };
+        
+        // Load Donation Analytics
+        let paymentChartInstance = null;
+        window.loadDonationAnalytics = () => {
+            db.collection("donations").onSnapshot(snapshot => {
+                let total = 0;
+                let daily = 0;
+                let weekly = 0;
+                let monthly = 0;
+                let onlineCount = 0;
+                let offlineCount = 0;
+
+                const now = new Date();
+                const oneDayAgo = new Date(now.getTime() - 24 * 60 * 60 * 1000);
+                const oneWeekAgo = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
+                const oneMonthAgo = new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000);
+
+                snapshot.forEach(doc => {
+                    const data = doc.data();
+                    const amount = Number(data.amount) || 0;
+                    const date = new Date(data.date);
+                    const mode = data.paymentMode || 'Offline'; 
+
+                    total += amount;
+                    if (date >= oneDayAgo) daily += amount;
+                    if (date >= oneWeekAgo) weekly += amount;
+                    if (date >= oneMonthAgo) monthly += amount;
+
+                    if (mode === 'Online') onlineCount += amount;
+                    else offlineCount += amount;
+                });
+
+                document.getElementById('metric-daily').innerText = '₹' + daily.toLocaleString('en-IN');
+                document.getElementById('metric-weekly').innerText = '₹' + weekly.toLocaleString('en-IN');
+                document.getElementById('metric-monthly').innerText = '₹' + monthly.toLocaleString('en-IN');
+                document.getElementById('metric-total').innerText = '₹' + total.toLocaleString('en-IN');
+
+                // Draw Chart
+                const ctx = document.getElementById('paymentChart').getContext('2d');
+                if (paymentChartInstance) {
+                    paymentChartInstance.data.datasets[0].data = [onlineCount, offlineCount];
+                    paymentChartInstance.update();
+                } else {
+                    paymentChartInstance = new Chart(ctx, {
+                        type: 'pie',
+                        data: {
+                            labels: ['Online', 'Offline'],
+                            datasets: [{
+                                data: [onlineCount, offlineCount],
+                                backgroundColor: ['#ff9933', '#d32f2f'],
+                                borderWidth: 0
+                            }]
+                        },
+                        options: {
+                            responsive: true,
+                            plugins: {
+                                legend: { position: 'bottom', labels: { color: 'white' } }
+                            }
+                        }
+                    });
+                }
+            });
+        };
+
+        document.addEventListener('DOMContentLoaded', () => {
+            loadFolders();
+            loadDonationAnalytics();
+            loadNotices();
+
+            // Auto-translate English to Telugu for Folder Title
+            let translateTimeout;
+            document.getElementById('newFolderTitleEn').addEventListener('input', (e) => {
+                clearTimeout(translateTimeout);
+                const text = e.target.value.trim();
+                if(!text) {
+                    document.getElementById('newFolderTitleTe').value = '';
+                    return;
+                }
+                
+                // Wait 600ms after typing stops before calling API
+                translateTimeout = setTimeout(async () => {
+                    try {
+                        const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=te&dt=t&q=${encodeURIComponent(text)}`;
+                        const response = await fetch(url);
+                        const data = await response.json();
+                        if(data && data[0]) {
+                            let translatedText = '';
+                            data[0].forEach(part => { if(part[0]) translatedText += part[0]; });
+                            document.getElementById('newFolderTitleTe').value = translatedText;
+                        }
+                    } catch(err) {
+                        console.error("Translation error:", err);
+                    }
+                }, 600);
+            });
+
+            // AUTO-TRANSLATE FOR NOTICE BOARD
+            let boardTranslateTimeout;
+            document.getElementById('boardTextEn').addEventListener('input', (e) => {
+                clearTimeout(boardTranslateTimeout);
+                const text = e.target.value.trim();
+                if(!text) { document.getElementById('boardTextTe').value = ''; return; }
+                
+                boardTranslateTimeout = setTimeout(async () => {
+                    try {
+                        const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=te&dt=t&q=${encodeURIComponent(text)}`;
+                        const response = await fetch(url);
+                        const data = await response.json();
+                        if(data && data[0]) {
+                            let translated = '';
+                            data[0].forEach(p => { if(p[0]) translated += p[0]; });
+                            document.getElementById('boardTextTe').value = translated;
+                        }
+                    } catch(err) {}
+                }, 800);
+            });
+        });
+
+        // CREATE FOLDER
+        window.createFolder = async () => {
+            const id = document.getElementById('newFolderId').value.trim();
+            const titleEn = document.getElementById('newFolderTitleEn').value;
+            const titleTe = document.getElementById('newFolderTitleTe').value;
+            const year = document.getElementById('newFolderYear').value;
+            let cover = document.getElementById('newFolderCover').value.trim();
+            const driveLink = document.getElementById('newFolderDriveLink').value.trim();
+            const status = document.getElementById('folderStatus');
+            
+            if(!id || !titleEn || !year) {
+                status.innerText = "Please fill ID, Title, and Year.";
+                status.className = "status error";
+                return;
+            }
+
+            let fileIds = [];
+            if (driveLink) {
+                const folderMatch = driveLink.match(/folders\/([a-zA-Z0-9_-]+)/);
+                if (!folderMatch || !folderMatch[1]) {
+                    status.innerText = "Invalid Google Drive Folder Link.";
+                    status.className = "status error";
+                    return;
+                }
+                const folderId = folderMatch[1];
+                status.innerText = "Scanning Google Drive Folder... Please wait.";
+                status.className = "status";
+
+                try {
+                    const gasUrl = "https://script.google.com/macros/s/AKfycbyAyU7a5zQv6tJfawr4m1PpE_lLkT4l7vtDysx7aUmY30axOaG4D8pJP6kqnlGpqtU09Q/exec?folderId=" + folderId;
+                    const res = await fetch(gasUrl);
+                    const data = await res.json();
+                    
+                    if (data.error) throw new Error(data.error);
+                    if (data.files && data.files.length > 0) {
+                        fileIds = data.files;
+                        // Use the first image as the cover if none is provided
+                        if (!cover) {
+                            cover = `https://drive.google.com/thumbnail?id=${fileIds[0]}&sz=w1000`;
+                        }
+                    } else {
+                        status.innerText = "Folder is empty or not public.";
+                        status.className = "status error";
+                        return;
+                    }
+                } catch(e) {
+                    console.error(e);
+                    status.innerText = "Failed to read Drive folder. Make sure it is 'Anyone with the link can view'.";
+                    status.className = "status error";
+                    return;
+                }
+            }
+
+            if(!cover && fileIds.length === 0) {
+                status.innerText = "Please provide a Cover Photo URL or a Drive Folder Link.";
+                status.className = "status error";
+                return;
+            }
+
+            const driveRegex = /drive\.google\.com\/file\/d\/([a-zA-Z0-9_-]+)/;
+            const match = cover.match(driveRegex);
+            if (match && match[1]) { cover = `https://drive.google.com/thumbnail?id=${match[1]}&sz=w1000`; }
+
+            try {
+                status.innerText = "Creating folder in database...";
+                status.className = "status";
+                await db.collection("folders").doc(id).set({
+                    id: id,
+                    titleEn: titleEn,
+                    titleTe: titleTe,
+                    year: year,
+                    coverUrl: cover,
+                    timestamp: new Date().toISOString()
+                });
+                
+                if (fileIds.length > 0) {
+                    status.innerText = `Folder created! Now importing ${fileIds.length} photos...`;
+                    for (let i = 0; i < fileIds.length; i++) {
+                        const photoUrl = `https://drive.google.com/thumbnail?id=${fileIds[i]}&sz=w1000`;
+                        await db.collection(`albums_${id}`).add({
+                            url: photoUrl,
+                            timestamp: new Date().getTime() + i
+                        });
+                        status.innerText = `Importing photos: ${i + 1} of ${fileIds.length}...`;
+                    }
+                }
+                
+                document.getElementById('newFolderId').value = '';
+                document.getElementById('newFolderTitleEn').value = '';
+                document.getElementById('newFolderTitleTe').value = '';
+                document.getElementById('newFolderCover').value = '';
+                document.getElementById('newFolderDriveLink').value = '';
+                
+                status.innerText = fileIds.length > 0 ? `Success! Folder created and ${fileIds.length} photos imported.` : "Folder created successfully!";
+                status.className = "status success";
+            } catch (e) {
+                console.error(e);
+                status.innerText = "Error creating folder.";
+                status.className = "status error";
+            }
+        };
+
+        // LOAD PHOTOS FOR MANAGEMENT (also loads folder details into edit panel)
+        window.loadPhotosForManagement = async () => {
+            const albumId = document.getElementById('manageAlbumSelect').value;
+            const grid = document.getElementById('managePhotoGrid');
+            const status = document.getElementById('manageStatus');
+            const editPanel = document.getElementById('folderEditPanel');
+            const photoCard = document.getElementById('photoCleanupCard');
+            
+            grid.innerHTML = '';
+            status.innerText = '';
+            
+            if(!albumId) {
+                editPanel.style.display = 'none';
+                photoCard.style.display = 'none';
+                return;
+            }
+
+            editPanel.style.display = 'block';
+            photoCard.style.display = 'block';
+
+            // 1. Fetch Folder Details for Editing
+            try {
+                const folderDoc = await db.collection("folders").doc(albumId).get();
+                if(folderDoc.exists) {
+                    const data = folderDoc.data();
+                    document.getElementById('editFolderTitleEn').value = data.titleEn || '';
+                    document.getElementById('editFolderTitleTe').value = data.titleTe || '';
+                    document.getElementById('editFolderYear').value = data.year || '';
+                    document.getElementById('editFolderCover').value = data.coverUrl || '';
+                }
+            } catch(e) {
+                console.error("Error fetching folder details:", e);
+            }
+
+            // 2. Fetch Photos for Deletion grid
+            try {
+                status.innerText = "Loading photos...";
+                db.collection(`albums_${albumId}`).orderBy("timestamp", "desc").onSnapshot(snapshot => {
+                    grid.innerHTML = '';
+                    if (snapshot.empty) {
+                        status.innerText = "No photos in this album.";
+                        document.getElementById('bulkDeleteControls').style.display = 'none';
+                        return;
+                    }
+                    status.innerText = "";
+                    document.getElementById('bulkDeleteControls').style.display = 'flex';
+                    snapshot.forEach(doc => {
+                        const data = doc.data();
+                        const div = document.createElement('div');
+                        div.className = 'photo-item';
+                        div.innerHTML = `
+                            <div style="position:relative;">
+                                <input type="checkbox" class="photo-checkbox" value="${doc.id}" onchange="updateBulkDeleteCount()" style="position:absolute; top:10px; left:10px; width:20px; height:20px; z-index:2; cursor:pointer;">
+                                <img src="${data.url}" onerror="this.onerror=null; this.src='https://placehold.co/400x300/1a1a1a/ff9933?text=Broken+Link';">
+                            </div>
+                            <button class="delete-btn" onclick="deletePhoto('${albumId}', '${doc.id}')">DELETE</button>
+                        `;
+                        grid.appendChild(div);
+                    });
+                    updateBulkDeleteCount(); // reset on load
+                });
+            } catch (e) {
+                console.error(e);
+                status.innerText = "Error loading photos.";
+            }
+        };
+
+        // UPDATE FOLDER
+        window.updateFolder = async () => {
+            const id = document.getElementById('manageAlbumSelect').value;
+            const titleEn = document.getElementById('editFolderTitleEn').value.trim();
+            const titleTe = document.getElementById('editFolderTitleTe').value.trim();
+            const year = document.getElementById('editFolderYear').value;
+            let cover = document.getElementById('editFolderCover').value.trim();
+            const status = document.getElementById('folderEditStatus');
+
+            if(!id || !titleEn || !year || !cover) {
+                status.innerText = "Fields cannot be empty.";
+                status.className = "status error";
+                return;
+            }
+
+            const driveRegex = /drive\.google\.com\/file\/d\/([a-zA-Z0-9_-]+)/;
+            const match = cover.match(driveRegex);
+            if (match && match[1]) { cover = `https://drive.google.com/thumbnail?id=${match[1]}&sz=w1000`; }
+
+            try {
+                status.innerText = "Saving changes...";
+                status.className = "status";
+                await db.collection("folders").doc(id).update({
+                    titleEn: titleEn,
+                    titleTe: titleTe,
+                    year: year,
+                    coverUrl: cover
+                });
+                status.innerText = "Folder updated successfully!";
+                status.className = "status success";
+            } catch(e) {
+                console.error(e);
+                status.innerText = "Error updating folder.";
+                status.className = "status error";
+            }
+        };
+
+        // DELETE ENTIRE FOLDER
+        window.deleteFolder = async () => {
+            const id = document.getElementById('manageAlbumSelect').value;
+            if(!id) return;
+            
+            const confirmMsg = "CRITICAL WARNING:\nAre you sure you want to delete this ENTIRE folder?\n\nThis will permanently delete the folder and ALL photos inside it. This cannot be undone.";
+            if(!confirm(confirmMsg)) return;
+
+            const status = document.getElementById('folderEditStatus');
+            status.innerText = "Deleting all photos inside folder...";
+            status.className = "status error";
+
+            try {
+                // 1. Delete all photos in the sub-collection first
+                const photosSnapshot = await db.collection(`albums_${id}`).get();
+                const batch = db.batch();
+                photosSnapshot.forEach(doc => {
+                    batch.delete(doc.ref);
+                });
+                await batch.commit();
+
+                // 2. Delete the folder document itself
+                status.innerText = "Deleting folder...";
+                await db.collection("folders").doc(id).delete();
+                
+                status.innerText = "Folder and all its photos were successfully deleted.";
+                status.className = "status success";
+                
+                // Hide the panels since folder is gone
+                document.getElementById('manageAlbumSelect').value = '';
+                document.getElementById('folderEditPanel').style.display = 'none';
+                document.getElementById('photoCleanupCard').style.display = 'none';
+                
+            } catch(e) {
+                console.error(e);
+                status.innerText = "Error deleting folder. Check permissions.";
+            }
+        };
+
+        // DELETE PHOTO
+        window.deletePhoto = async (albumId, docId) => {
+            if(!confirm("Are you sure you want to delete this photo forever?")) return;
+            try {
+                await db.collection(`albums_${albumId}`).doc(docId).delete();
+            } catch (e) {
+                console.error(e);
+                alert("Error deleting photo. Check database rules.");
+            }
+        };
+
+        // BULK DELETE
+        window.updateBulkDeleteCount = () => {
+            const checkboxes = document.querySelectorAll('.photo-checkbox:checked');
+            const count = checkboxes.length;
+            const textSpan = document.getElementById('bulkDeleteCount');
+            const btn = document.getElementById('bulkDeleteBtn');
+            
+            textSpan.innerText = `${count} photos selected`;
+            btn.disabled = count === 0;
+            btn.style.opacity = count === 0 ? '0.5' : '1';
+        };
+
+        window.deleteSelectedPhotos = async () => {
+            const albumId = document.getElementById('manageAlbumSelect').value;
+            const checkboxes = document.querySelectorAll('.photo-checkbox:checked');
+            if(checkboxes.length === 0 || !albumId) return;
+
+            if(!confirm(`Are you sure you want to delete these ${checkboxes.length} photos?`)) return;
+
+            const status = document.getElementById('manageStatus');
+            status.innerText = `Deleting ${checkboxes.length} photos...`;
+            status.className = "status";
+
+            try {
+                const batch = db.batch();
+                checkboxes.forEach(cb => {
+                    const docRef = db.collection(`albums_${albumId}`).doc(cb.value);
+                    batch.delete(docRef);
+                });
+                await batch.commit();
+                
+                status.innerText = "Selected photos deleted successfully!";
+                status.className = "status success";
+            } catch(e) {
+                console.error(e);
+                status.innerText = "Error deleting photos.";
+                status.className = "status error";
+            }
+        };
+
+        // NOTICES
+        window.loadNotices = () => {
+            // Scrolling Notice
+            db.collection("settings").doc("notice").onSnapshot(doc => {
+                if (doc.exists) {
+                    document.getElementById('noticeText').value = doc.data().text || '';
+                }
+            });
+
+            // Main Notice Board
+            db.collection("settings").doc("noticeBoard").onSnapshot(doc => {
+                if (doc.exists) {
+                    const data = doc.data();
+                    document.getElementById('boardTextEn').value = data.textEn || '';
+                    document.getElementById('boardTextTe').value = data.textTe || '';
+                    document.getElementById('noticeBoardVisibility').checked = data.isVisible || false;
+                }
+            });
+        };
+
+        window.clearNotice = async () => {
+            document.getElementById('noticeText').value = '';
+            await updateNotice();
+        };
+
+        window.updateNotice = async () => {
+            const text = document.getElementById('noticeText').value;
+            const status = document.getElementById('noticeStatus');
+            try {
+                status.innerText = "Broadcasting...";
+                status.className = "status";
+                await db.collection("settings").doc("notice").set({ text: text });
+                status.innerText = text ? "Notice broadcasted successfully!" : "Notice cleared.";
+                status.className = "status success";
+            } catch (e) {
+                console.error(e);
+                status.innerText = "Error: Check database rules.";
+                status.className = "status error";
+            }
+        };
+
+        window.updateNoticeBoard = async () => {
+            const isVisible = document.getElementById('noticeBoardVisibility').checked;
+            const textEn = document.getElementById('boardTextEn').value.trim();
+            const textTe = document.getElementById('boardTextTe').value.trim();
+            const status = document.getElementById('noticeBoardStatus');
+            
+            try {
+                status.innerText = "Saving Notice Board...";
+                status.className = "status";
+                await db.collection("settings").doc("noticeBoard").set({
+                    isVisible: isVisible,
+                    textEn: textEn,
+                    textTe: textTe,
+                    updatedAt: new Date().toISOString()
+                });
+                status.innerText = "Notice Board updated perfectly!";
+                status.className = "status success";
+            } catch(e) {
+                console.error(e);
+                status.innerText = "Error saving. Check permissions.";
+                status.className = "status error";
+            }
+        };
+
+        // DONATIONS
+        window.addDonation = async () => {
+            const name = document.getElementById('donorName').value;
+            const purpose = document.getElementById('donorPurpose').value;
+            const mode = document.getElementById('donorPaymentMode').value;
+            const amount = document.getElementById('donorAmount').value;
+            const status = document.getElementById('donationStatus');
+            if(!name || !amount) return;
+            try {
+                status.innerText = "Saving record...";
+                status.className = "status";
+                await db.collection("donations").add({
+                    name: name,
+                    purpose: purpose,
+                    paymentMode: mode,
+                    amount: Number(amount),
+                    date: new Date().toISOString()
+                });
+                document.getElementById('donorName').value = '';
+                document.getElementById('donorAmount').value = '';
+                status.innerText = "Donation saved to registry!";
+                status.className = "status success";
+            } catch (e) {
+                console.error(e);
+                status.innerText = "Error: Check database rules.";
+                status.className = "status error";
+            }
+        };
+
+        // PHOTO UPLOADS
+        window.savePhotoLink = async () => {
+            const album = document.getElementById('albumSelect').value;
+            const photoUrl = document.getElementById('photoUrl').value.trim();
+            const status = document.getElementById('photoStatus');
+            if(!album) { alert("Please select an album first!"); return; }
+            if(!photoUrl) return;
+
+            let finalUrl = photoUrl;
+            const driveRegex = /drive\.google\.com\/file\/d\/([a-zA-Z0-9_-]+)/;
+            const match = photoUrl.match(driveRegex);
+            if (match && match[1]) { finalUrl = `https://drive.google.com/thumbnail?id=${match[1]}&sz=w1000`; }
+
+            try {
+                status.innerText = "Saving link...";
+                status.className = "status";
+                await db.collection(`albums_${album}`).add({
+                    url: finalUrl,
+                    timestamp: new Date().toISOString()
+                });
+                document.getElementById('photoUrl').value = '';
+                status.innerText = "Photo added successfully!";
+                status.className = "status success";
+            } catch (e) {
+                console.error(e);
+                status.innerText = "Error saving photo.";
+                status.className = "status error";
+            }
+        };
+
+        window.uploadPhoto = () => {
+            const album = document.getElementById('albumSelect').value;
+            const fileInput = document.getElementById('photoFile');
+            const status = document.getElementById('photoStatus');
+            const file = fileInput.files[0];
+            if(!album) { alert("Please select an album first!"); return; }
+            if(!file) return;
+
+            status.innerText = "Uploading to Cloud Storage...";
+            status.className = "status";
+            const storageRef = storage.ref(`albums/${album}/${Date.now()}_${file.name}`);
+            const uploadTask = storageRef.put(file);
+
+            uploadTask.on('state_changed', 
+                (snapshot) => {
+                    const progress = (snapshot.bytesTransferred / snapshot.totalBytes) * 100;
+                    status.innerText = `Uploading: ${Math.round(progress)}%`;
+                }, 
+                (error) => {
+                    console.error("Storage error:", error);
+                    status.innerText = "Storage not active. Use Web Link instead!";
+                    status.className = "status error";
+                }, 
+                async () => {
+                    status.innerText = "Saving database record...";
+                    try {
+                        const downloadURL = await uploadTask.snapshot.ref.getDownloadURL();
+                        await db.collection(`albums_${album}`).add({
+                            url: downloadURL,
+                            timestamp: new Date().toISOString()
+                        });
+                        fileInput.value = '';
+                        status.innerText = "Upload complete!";
+                        status.className = "status success";
+                    } catch (e) {
+                        console.error(e);
+                        status.innerText = "Error saving database record.";
+                        status.className = "status error";
+                    }
+                }
+            );
+        };
+    </script>
+</body>
+</html>
